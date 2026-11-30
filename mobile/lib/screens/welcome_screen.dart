@@ -202,8 +202,9 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               // Doctor Registration Entry Point
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              // Wrap, not Row: longer translations (Tamil, Sinhala) move the link to the next line.
+              Wrap(
+                alignment: WrapAlignment.center,
                 children: [
                   Text(
                     l10n?.areYouADoctor ?? 'Are you a doctor? ',

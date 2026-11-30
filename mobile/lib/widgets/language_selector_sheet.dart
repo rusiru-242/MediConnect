@@ -229,8 +229,10 @@ class WelcomeLanguageBar extends StatelessWidget {
         Localizations.maybeLocaleOf(context)?.languageCode ??
         'en';
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
       children: [
         _buildChip(
           context: context,
@@ -239,7 +241,6 @@ class WelcomeLanguageBar extends StatelessWidget {
           isSelected: currentCode == 'en',
           onTap: () => provider?.setLocale(const Locale('en')),
         ),
-        const SizedBox(width: 8),
         _buildChip(
           context: context,
           label: 'සිංහල',
@@ -247,7 +248,6 @@ class WelcomeLanguageBar extends StatelessWidget {
           isSelected: currentCode == 'si',
           onTap: () => provider?.setLocale(const Locale('si')),
         ),
-        const SizedBox(width: 8),
         _buildChip(
           context: context,
           label: 'தமிழ்',

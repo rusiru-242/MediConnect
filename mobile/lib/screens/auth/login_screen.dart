@@ -269,16 +269,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                       : pal.textSecondary,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  l10n?.patient ?? 'Patient',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _selectedRole == 'patient'
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: _selectedRole == 'patient'
-                                        ? AppTheme.primaryBlue
-                                        : pal.textSecondary,
+                                Flexible(
+                                  child: Text(
+                                    l10n?.patient ?? 'Patient',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: _selectedRole == 'patient'
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: _selectedRole == 'patient'
+                                          ? AppTheme.primaryBlue
+                                          : pal.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -320,16 +322,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                       : pal.textSecondary,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  l10n?.doctor ?? 'Doctor',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _selectedRole == 'doctor'
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: _selectedRole == 'doctor'
-                                        ? AppTheme.primaryBlue
-                                        : pal.textSecondary,
+                                Flexible(
+                                  child: Text(
+                                    l10n?.doctor ?? 'Doctor',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: _selectedRole == 'doctor'
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: _selectedRole == 'doctor'
+                                          ? AppTheme.primaryBlue
+                                          : pal.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -448,10 +452,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 6),
 
                 // 5. Remember Me + Forgot Password
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         SizedBox(
                           width: 24,
@@ -598,8 +606,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
 
                 // 9. Create Account Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // Wrap, not Row: longer translations (Tamil, Sinhala) move the link to the next line.
+                Wrap(
+                  alignment: WrapAlignment.center,
                   children: [
                     Text(
                       l10n?.dontHaveAccount ?? "Don't have an account? ",
@@ -624,8 +633,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 8),
 
                 // 10. Register as a Doctor Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // Wrap, not Row: longer translations (Tamil, Sinhala) move the link to the next line.
+                Wrap(
+                  alignment: WrapAlignment.center,
                   children: [
                     Text(
                       l10n?.areYouADoctor ?? 'Are you a doctor? ',
