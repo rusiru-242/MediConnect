@@ -245,7 +245,15 @@ class EmailService:
         from_name = settings.SMTP_FROM_NAME or "MediConnect"
         subject = f"Congratulations! Your Doctor Application Has Been Approved - {from_name}"
 
-        portal_url = (login_url or settings.DOCTOR_PORTAL_URL or "https://mediconnect-admin-staging.vercel.app/login").strip()
+        # No built-in address: an unclaimed default host could be registered by someone else for a fake login page.
+        portal_url = (login_url or settings.DOCTOR_PORTAL_URL or "").strip()
+        portal_text = (
+            f"You can now access your doctor portal and clinical dashboard using the link below:\n\n"
+            f"Doctor Portal Login: {portal_url}\n\n"
+            f"You may also log into the {from_name} Mobile Application using your registered email and password.\n\n"
+            if portal_url else
+            f"Please sign in to the {from_name} Mobile Application using your registered email and password.\n\n"
+        )
         clean_phone = phone.strip() if phone else "Not provided"
         clean_quals = qualifications.strip() if qualifications else "Standard Medical Degree"
 
@@ -266,12 +274,21 @@ class EmailService:
             f"• Qualifications: {clean_quals}\n"
             f"• Account Status: ACTIVE & APPROVED\n"
             f"----------------------------------------\n\n"
-            f"You can now access your doctor portal and clinical dashboard using the link below:\n\n"
-            f"Doctor Portal Login: {portal_url}\n\n"
-            f"You may also log into the {from_name} Mobile Application using your registered email and password.\n\n"
+            f"{portal_text}"
             f"Best regards,\n"
             f"The {from_name} Medical Administration Team"
         )
+
+        portal_html = f"""      <div style="text-align: center; margin: 28px 0;">
+        <a href="{portal_url}" style="display: inline-block; background-color: #1565C0; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 2px 6px rgba(21, 101, 192, 0.35);">
+          Login to Doctor Portal
+        </a>
+        <p style="font-size: 13px; color: #64748b; margin-top: 12px;">
+          Or copy and paste this link into your browser:<br>
+          <a href="{portal_url}" style="color: #1565C0; word-break: break-all;">{portal_url}</a>
+        </p>
+      </div>
+""" if portal_url else ""
 
         html_content = f"""<!DOCTYPE html>
 <html>
@@ -337,16 +354,7 @@ class EmailService:
         </table>
       </div>
 
-      <div style="text-align: center; margin: 28px 0;">
-        <a href="{portal_url}" style="display: inline-block; background-color: #1565C0; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 2px 6px rgba(21, 101, 192, 0.35);">
-          Login to Doctor Portal
-        </a>
-        <p style="font-size: 13px; color: #64748b; margin-top: 12px;">
-          Or copy and paste this link into your browser:<br>
-          <a href="{portal_url}" style="color: #1565C0; word-break: break-all;">{portal_url}</a>
-        </p>
-      </div>
-
+{portal_html}
       <div style="background-color: #eff6ff; border-left: 4px solid #1565C0; padding: 14px 16px; border-radius: 4px; margin-top: 24px;">
         <strong style="color: #1e40af; font-size: 13px;">Mobile App Access:</strong>
         <p style="margin: 4px 0 0; font-size: 13px; color: #1e3a8a; line-height: 1.4;">

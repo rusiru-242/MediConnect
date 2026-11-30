@@ -131,10 +131,9 @@ configured_origins = (
 
 cors_origins = list(dict.fromkeys(default_origins + configured_origins))
 
-cors_origin_regex = (
-    os.getenv("CORS_ORIGIN_REGEX")
-    or r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://([a-zA-Z0-9_-]+\.)*vercel\.app$"
-)
+# Only local development is allowed by default. Anyone can publish a *.vercel.app site, so a hosted admin web must be
+# listed exactly in ALLOWED_ORIGINS (CORS_ORIGIN_REGEX stays available as an explicit opt-in).
+cors_origin_regex = os.getenv("CORS_ORIGIN_REGEX") or r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 app.add_middleware(
     CORSMiddleware,

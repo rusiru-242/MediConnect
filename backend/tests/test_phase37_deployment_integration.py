@@ -3,7 +3,7 @@
 Validates:
 1. Backend health probe (/health and /api/health) without credential leakage.
 2. Backend readiness probe (/ready and /api/ready).
-3. CORS configuration for Vercel staging domains (*.vercel.app) and preflight handling.
+3. CORS: only exactly configured hosted origins (not every *.vercel.app site) and preflight handling.
 4. Admin authentication via /api/auth/login, JWT claims, and role assignment.
 5. Invalid credentials rejection (wrong password, unknown user) with generic 401 error.
 6. Account status verification (unverified email, suspended accounts blocked).
@@ -12,11 +12,19 @@ Validates:
 9. Session logout and refresh token invalidation via /api/auth/logout.
 """
 
+import os
+import pathlib
+import subprocess
+import sys
 import time
+from unittest.mock import patch
+
 from bson import ObjectId
 import pytest
 from fastapi.testclient import TestClient
 
+from app.services.email_service import EmailService
+from app.config.settings import settings
 from app.config.database import check_database_connection, get_database
 from app.main import app
 from app.models.user import AccountStatus, UserRole, utc_now
@@ -49,43 +57,61 @@ def test_readiness_check_endpoints():
         assert data["status"] == "ready"
 
 
-def test_cors_vercel_staging_origin():
-    """Verify CORS preflight and responses accept actual Vercel staging domains."""
-    vercel_origins = [
-        "https://mediconnect-admin.vercel.app",
-        "https://mediconnect-admin-staging.vercel.app",
-        "https://mediconnect-admin-git-phase37.vercel.app",
-        "https://preview-123.vercel.app",
-    ]
+def _preflight(origin):
+    return client.options("/api/auth/login", headers={
+        "Origin": origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "Content-Type, Authorization",
+    })
 
-    for origin in vercel_origins:
-        # Preflight OPTIONS request
-        resp_opt = client.options(
-            "/api/auth/login",
-            headers={
-                "Origin": origin,
-                "Access-Control-Request-Method": "POST",
-                "Access-Control-Request-Headers": "Content-Type, Authorization",
-            },
-        )
-        assert resp_opt.status_code == 200, f"Preflight failed for {origin}"
-        assert resp_opt.headers.get("access-control-allow-origin") == origin
-        assert resp_opt.headers.get("access-control-allow-credentials") == "true"
 
-        # Actual GET request
-        resp_get = client.get("/api/health", headers={"Origin": origin})
-        assert resp_get.status_code == 200
-        assert resp_get.headers.get("access-control-allow-origin") == origin
+def test_cors_refuses_unconfigured_hosted_origins():
+    """Anyone can publish a *.vercel.app site, so hosted origins are refused unless they are configured exactly."""
+    for origin in ("https://mediconnect-admin.vercel.app", "https://mediconnect-admin-staging.vercel.app",
+                   "https://preview-123.vercel.app", "https://malicious-phishing-site.com"):
+        assert _preflight(origin).status_code == 400, origin
+        resp = client.get("/api/health", headers={"Origin": origin})
+        assert resp.headers.get("access-control-allow-origin") is None, origin
+    local = "http://127.0.0.1:5174"
+    allowed = _preflight(local)
+    assert allowed.status_code == 200
+    assert allowed.headers.get("access-control-allow-origin") == local
+    assert allowed.headers.get("access-control-allow-credentials") == "true"
+    assert client.get("/api/health", headers={"Origin": local}).headers.get("access-control-allow-origin") == local
 
-    # Reject unauthorized origin
-    resp_bad = client.options(
-        "/api/auth/login",
-        headers={
-            "Origin": "https://malicious-phishing-site.com",
-            "Access-Control-Request-Method": "POST",
-        },
+
+def test_cors_allows_only_the_exact_configured_hosted_origin():
+    """A fresh process, because the CORS middleware is configured when the application is imported."""
+    script = (
+        "from fastapi.testclient import TestClient\n"
+        "from app.main import app\n"
+        "c = TestClient(app)\n"
+        "for o in ('https://admin-demo.vercel.app', 'https://other-demo.vercel.app'):\n"
+        "    r = c.options('/api/auth/login', headers={'Origin': o, 'Access-Control-Request-Method': 'POST'})\n"
+        "    print('RESULT', r.status_code, r.headers.get('access-control-allow-origin'))\n"
     )
-    assert resp_bad.status_code == 400
+    env = {**os.environ, "ALLOWED_ORIGINS": "https://admin-demo.vercel.app", "CORS_ORIGIN_REGEX": ""}
+    out = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120,
+                         cwd=pathlib.Path(__file__).resolve().parents[1])
+    results = [line for line in out.stdout.splitlines() if line.startswith("RESULT")]
+    assert results == ["RESULT 200 https://admin-demo.vercel.app", "RESULT 400 None"], out.stderr[-1500:]
+
+
+def test_doctor_approval_email_has_no_link_unless_a_portal_is_configured():
+    sent = {}
+
+    def capture(*args, **kwargs):
+        sent["content"] = repr(args) + repr(kwargs)
+        return True
+
+    details = dict(to_email="doctor@example.com", doctor_name="Synthetic", specialty="Cardiology",
+                   medical_registration_number="SLMC-TEST", hospital_or_clinic="Test Clinic")
+    with patch.object(EmailService, "_send_email", side_effect=capture), patch.object(settings, "DOCTOR_PORTAL_URL", ""):
+        assert EmailService.send_doctor_approval_email(**details)
+        assert "vercel.app" not in sent["content"] and "href=" not in sent["content"]
+        assert "Mobile Application" in sent["content"]
+        assert EmailService.send_doctor_approval_email(**details, login_url="https://portal.example.com/login")
+        assert 'href="https://portal.example.com/login"' in sent["content"]
 
 
 def test_admin_login_and_token_handling():
