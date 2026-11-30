@@ -107,6 +107,10 @@ def startup_errors(settings) -> List[str]:
             errors.append(problem)
     errors.extend(jwt_settings_errors(settings.JWT_ALGORITHM, settings.ACCESS_TOKEN_EXPIRE_MINUTES,
                                       settings.REFRESH_TOKEN_EXPIRE_DAYS))
+    from app.utils.client_ip import client_ip_source_error
+    problem = client_ip_source_error(getattr(settings, "CLIENT_IP_SOURCE", None))
+    if problem:
+        errors.append(problem)
     try:
         from app.services.document_crypto import DocumentEncryptionError, parse_keyring
         ring = parse_keyring(getattr(settings, "DOCUMENT_ENCRYPTION_KEYS", None))

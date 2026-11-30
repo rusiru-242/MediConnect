@@ -174,6 +174,10 @@ class Settings(BaseModel):
     ALLOWED_ORIGINS: str = Field(
         default_factory=lambda: (os.getenv("ALLOWED_ORIGINS") or "*").strip()
     )
+    # Which address identifies callers for rate limits; no proxy header is trusted by default (app/utils/client_ip.py).
+    CLIENT_IP_SOURCE: str = Field(
+        default_factory=lambda: (os.getenv("CLIENT_IP_SOURCE") or "peer").strip().lower()
+    )
     SECURE_HEADERS_ENABLED: bool = Field(
         default_factory=lambda: (os.getenv("SECURE_HEADERS_ENABLED") or "true").strip().lower() in ("true", "1", "yes")
     )

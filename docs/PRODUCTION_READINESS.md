@@ -28,7 +28,7 @@ MediConnect has completed comprehensive testing and hardening across its FastAPI
 Deploy the FastAPI backend behind an ASGI application server managed by a process manager:
 ```bash
 # Recommended production execution command (4 worker processes)
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --proxy-headers --forwarded-allow-ips='*'
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --no-proxy-headers
 ```
 Or with Gunicorn managing Uvicorn workers:
 ```bash
