@@ -24,6 +24,8 @@ from typing import Dict, List, Optional
 
 from fastapi import HTTPException, Request, status
 
+from app.utils.client_ip import get_client_ip  # noqa: F401 (also imported from here by the routes)
+
 logger = logging.getLogger(__name__)
 
 COLLECTION = "rate_limit_counters"
@@ -125,20 +127,6 @@ class LimiterResetHandle(dict):
     def clear(self) -> None:  # noqa: D401
         super().clear()
         self._limiter.reset()
-
-
-def get_client_ip(request: Request) -> str:
-    """Client IP. X-Forwarded-For / X-Real-IP are honoured because the API is deployed behind a proxy; a direct
-    deployment must strip these headers at the edge (documented in the Phase 05 security report)."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    real_ip = request.headers.get("x-real-ip")
-    if real_ip:
-        return real_ip.strip()
-    if request.client and request.client.host:
-        return request.client.host
-    return "127.0.0.1"
 
 
 # Pre-configured limiters (limits unchanged from the per-process versions unless noted).

@@ -84,7 +84,7 @@ graph TD
    Group=mediconnect
    WorkingDirectory=/opt/mediconnect/backend
    EnvironmentFile=/etc/mediconnect/backend.env
-   ExecStart=/opt/mediconnect/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips "*"
+   ExecStart=/opt/mediconnect/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
    Restart=always
    RestartSec=5
 
