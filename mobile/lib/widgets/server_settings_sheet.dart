@@ -12,6 +12,8 @@ class ServerSettingsSheet extends StatefulWidget {
 
   /// Static helper to display the sheet from any screen.
   static Future<bool?> show(BuildContext context) {
+    // Release and profile builds are locked to the compiled-in address.
+    if (ApiConstants.isServerLocked) return Future<bool?>.value(false);
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,

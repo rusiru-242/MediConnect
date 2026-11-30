@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/api_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
@@ -303,17 +304,18 @@ class _DoctorHomeScreenState extends State<DoctorHomeScreen> {
                 );
               },
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.dns_rounded, color: Colors.blueGrey),
-              title: const Text('Server & Connectivity Settings', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              subtitle: const Text('Change host URL or toggle ADB reverse', style: TextStyle(fontSize: 14)),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                Navigator.pop(ctx);
-                ServerSettingsSheet.show(context);
-              },
-            ),
+            if (!ApiConstants.isServerLocked)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.dns_rounded, color: Colors.blueGrey),
+                title: const Text('Server & Connectivity Settings', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                subtitle: const Text('Change host URL or toggle ADB reverse', style: TextStyle(fontSize: 14)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ServerSettingsSheet.show(context);
+                },
+              ),
             const SizedBox(height: 16),
             const Center(
               child: Text(

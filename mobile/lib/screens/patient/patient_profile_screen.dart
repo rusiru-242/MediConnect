@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/api_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/patient_profile.dart';
@@ -147,11 +148,12 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
             tooltip: l10n?.language ?? 'Language',
             onPressed: () => LanguageSelectorSheet.show(context),
           ),
-          IconButton(
-            icon: const Icon(Icons.dns_rounded),
-            tooltip: 'Server Settings',
-            onPressed: () => ServerSettingsSheet.show(context),
-          ),
+          if (!ApiConstants.isServerLocked)
+            IconButton(
+              icon: const Icon(Icons.dns_rounded),
+              tooltip: 'Server Settings',
+              onPressed: () => ServerSettingsSheet.show(context),
+            ),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: l10n?.logout ?? 'Logout',

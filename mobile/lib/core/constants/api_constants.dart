@@ -38,30 +38,55 @@ class ApiConstants {
     return cleaned;
   }
 
-  /// Default production HTTPS host URL used in release builds when no compile-time override is supplied.
-  static const String productionDefaultHostUrl = 'https://api.mediconnect.lk';
+  /// Reserved name (RFC 2606) that can never resolve, so a locked build without a trusted address cannot send anything.
+  static const String unconfiguredHostUrl = 'https://backend-not-configured.invalid';
+
+  /// Test hooks. They are ignored outside debug builds and cannot unlock a release build.
+  @visibleForTesting
+  static bool debugLockServer = false;
+  @visibleForTesting
+  static String? debugConfiguredUrl;
+
+  /// Release and profile builds use only the trusted address compiled in with API_BASE_URL. Saved addresses,
+  /// auto-detection and the server settings sheet work only in debug builds.
+  static bool get isServerLocked => !kDebugMode || debugLockServer;
+
+  static String get _configuredUrl =>
+      kDebugMode ? (debugConfiguredUrl ?? _envBaseUrl) : _envBaseUrl;
+
+  /// Returns the origin when [raw] is an HTTPS address with a public host name, otherwise null.
+  static String? trustedHostFrom(String raw) {
+    final uri = Uri.tryParse(cleanHostUrl(raw));
+    if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) return null;
+    if (uri.hasQuery || uri.hasFragment || (uri.path.isNotEmpty && uri.path != '/')) return null;
+    if (uri.hasPort && uri.port != 443) return null;
+    final host = uri.host.toLowerCase();
+    // At least two labels, and a last label with letters only: this refuses localhost and every IP address.
+    final valid = RegExp(r'^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$').hasMatch(host);
+    const unsafeEndings = ['.invalid', '.local', '.localhost', '.internal', '.test', '.example'];
+    if (!valid || unsafeEndings.any(host.endsWith)) return null;
+    return 'https://$host';
+  }
+
+  /// False when a locked build has no trusted address; the app then shows a message instead of starting.
+  static bool get isBackendConfigured =>
+      !isServerLocked || trustedHostFrom(_configuredUrl) != null;
 
   /// Centralized backend default host URL without trailing slash or '/api' prefix.
   static String get defaultHostBaseUrl {
-    if (_envBaseUrl.isNotEmpty) {
-      return cleanHostUrl(_envBaseUrl);
+    if (isServerLocked) {
+      return trustedHostFrom(_configuredUrl) ?? unconfiguredHostUrl;
     }
-    // Prevent accidental localhost fallback in production release builds
-    if (kReleaseMode) {
-      return cleanHostUrl(productionDefaultHostUrl);
+    if (_configuredUrl.isNotEmpty) {
+      return cleanHostUrl(_configuredUrl);
     }
-    if (kIsWeb) {
-      return 'http://127.0.0.1:8000';
-    }
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      // 127.0.0.1 works seamlessly with `adb reverse tcp:8000 tcp:8000`
-      return 'http://127.0.0.1:8000';
-    }
+    // 127.0.0.1 works on Android with `adb reverse tcp:8000 tcp:8000`
     return 'http://127.0.0.1:8000';
   }
 
-  /// Active backend host URL.
-  static String get hostBaseUrl => _activeHostBaseUrl ?? defaultHostBaseUrl;
+  /// Active backend host URL. A locked build never uses a runtime override.
+  static String get hostBaseUrl =>
+      isServerLocked ? defaultHostBaseUrl : (_activeHostBaseUrl ?? defaultHostBaseUrl);
 
   /// Default API base URL ending with '/api'.
   static String get defaultBaseUrl => '$defaultHostBaseUrl/api';
@@ -76,6 +101,7 @@ class ApiConstants {
 
   /// Explicitly updates active base URL.
   static void setBaseUrl(String value) {
+    if (isServerLocked) return;
     _activeHostBaseUrl = cleanHostUrl(value);
   }
 
@@ -86,13 +112,13 @@ class ApiConstants {
 
   /// Candidate host URLs to probe for connectivity.
   static List<String> get candidateHostUrls {
-    final list = <String>[];
-    if (_envBaseUrl.isNotEmpty) {
-      list.add(cleanHostUrl(_envBaseUrl));
+    if (isServerLocked) {
+      final trusted = trustedHostFrom(_configuredUrl);
+      return trusted == null ? <String>[] : <String>[trusted];
     }
-    if (kReleaseMode) {
-      list.add(cleanHostUrl(productionDefaultHostUrl));
-      return list;
+    final list = <String>[];
+    if (_configuredUrl.isNotEmpty) {
+      list.add(cleanHostUrl(_configuredUrl));
     }
     if (kIsWeb) {
       list.add('http://127.0.0.1:8000');
@@ -116,6 +142,13 @@ class ApiConstants {
     http.Client? client,
   }) async {
     final storage = storageService ?? SecureStorageService();
+    if (isServerLocked) {
+      // Forget an address saved by an earlier debug build; it is never read here.
+      try {
+        await storage.clearServerUrl();
+      } catch (_) {}
+      return;
+    }
     try {
       final savedUrl = await storage.getServerUrl();
       if (savedUrl != null && savedUrl.trim().isNotEmpty) {
@@ -140,6 +173,9 @@ class ApiConstants {
     http.Client? client,
     bool force = false,
   }) async {
+    // A locked build never probes other hosts.
+    if (isServerLocked) return isBackendConfigured ? baseUrl : null;
+
     // If an auto-detection is already in progress, await its result rather than launching a duplicate scan
     if (_activeDetectCompleter != null) {
       return _activeDetectCompleter!.future;
