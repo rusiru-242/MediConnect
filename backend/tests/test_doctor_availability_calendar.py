@@ -279,8 +279,10 @@ def test_05_doctor_blocked_time_crud(test_setup):
     token = test_setup["doc_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
+    # A fixed date (2026-11-28) expired and was then correctly refused as past; use a future Sri Lanka date.
+    future_date = (datetime.now(timezone(timedelta(hours=5, minutes=30))) + timedelta(days=7)).date().isoformat()
     block_payload = {
-        "date": "2026-11-28",
+        "date": future_date,
         "startTime": "14:00",
         "endTime": "16:00",
         "reason": "Hospital committee meeting",
