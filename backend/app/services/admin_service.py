@@ -423,7 +423,7 @@ class AdminService:
         )
 
         # Dispatch approval email with doctor's personal details and login portal link
-        login_url = settings.DOCTOR_PORTAL_URL or "https://mediconnect-admin-staging.vercel.app/login"
+        login_url = settings.DOCTOR_PORTAL_URL or None
         try:
             EmailService.send_doctor_approval_email(
                 to_email=user.get("email", ""),
