@@ -157,7 +157,7 @@ Booking, clinical and payment flows: [Architecture overview](docs/ARCHITECTURE_O
 | Storage | Documents, medicine photos and profile pictures encrypted at rest (AES-256-GCM); pictures re-encoded to 512×512 without metadata; no public file routes |
 | Data model | MongoDB collections for users, doctor profiles, appointments, payments, prescriptions, records, reminders, notifications, tickets, fraud assessments and audit logs |
 
-**Open security blocker:** a database credential exists in the public Git history. Until the owner confirms rotation, MediConnect should only be run as a local demonstration with synthetic data. See [Security verification](docs/uat/release-preparation/r03/R03_SECURITY_VERIFICATION_REPORT.md).
+**Open security blocker:** a database credential was exposed in the public Git history. The owner reports that its password was changed on 2026-11-30 (not independently verified), but the provider keys still have to be rotated. Until then, run MediConnect only as a local demonstration with synthetic data. See [Security verification](docs/uat/release-preparation/r03/R03_SECURITY_VERIFICATION_REPORT.md).
 
 ## Verification results
 
@@ -202,7 +202,7 @@ Full guide: [Developer setup](docs/DEVELOPER_SETUP.md).
 ```powershell
 # Backend: isolated local UAT on port 8001 (local mediconnect_uat database, deterministic AI, Stripe test key required)
 cd backend; python -m venv venv; .\venv\Scripts\pip install -r requirements.txt
-Copy-Item .env.example .env   # placeholders only; fill in your own test keys
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }   # never overwrites an existing .env; fill in your own test keys
 powershell -ExecutionPolicy Bypass -File scripts\start_uat_backend.ps1   # first run seeds synthetic UAT data
 
 # Admin web (http://localhost:5173; add "-- --host 127.0.0.1" to keep it local)
@@ -232,7 +232,7 @@ MediConnect/
 ## Known limitations
 
 - **Clinical:** no clinical validation, no pharmacist review, no validated drug-interaction source, no native-language review of medical wording; medicine image analysis has been tested on synthetic packaging only.
-- **Security:** the historical database credential exposure has no rotation evidence, so use a local demonstration only. Provider keys need rotation.
+- **Security:** the owner reports that the exposed database password was changed (not independently verified). Provider keys still need rotation, so use a local demonstration only.
 - **Providers:** push, e-mail and SMS are not configured. OpenAI has no credits, and Gemini is on free-tier limits. There is no Stripe staging webhook endpoint.
 - **Infrastructure:** single-server local encrypted storage; no backup and restore procedure; no production monitoring or security configuration.
 - **Product decisions open:**
@@ -252,5 +252,11 @@ MediConnect/
 | [Final engineering summary](docs/uat/MEDICONNECT_FINAL_ENGINEERING_SUMMARY.md) | Phases, results, readiness |
 | [Release notes](docs/uat/release-preparation/r04/R04_RELEASE_NOTES.md) | v1.0.0-academic |
 | [Owner actions before release](docs/uat/MEDICONNECT_OWNER_ACTIONS_BEFORE_RELEASE.md) | Security, clinical and policy actions |
+| [Changelog](CHANGELOG.md) | Milestones and unreleased changes |
+| [Contributing](CONTRIBUTING.md) | Workflow, checks and project rules |
+| [Security policy](SECURITY.md) | How to report a vulnerability privately |
+| [Citation](CITATION.cff) | How to cite this project |
+
+**Licence:** no licence has been chosen yet, so all rights are reserved. The code is public to read, but reuse needs the author's permission.
 
 **Academic use:** this repository is an academic engineering project. It must not be used to diagnose, treat or make decisions about real patients.

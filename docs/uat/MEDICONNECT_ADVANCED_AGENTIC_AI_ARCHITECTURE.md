@@ -101,7 +101,7 @@ Legend:
 
 | ID | Name | Class | Implementation / entry point | Trusted data | Tools and authorisation | Human approval | Provider | Fallback | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 31 | Agent Orchestrator | Shared (bounded LLM) | `agents/orchestrator.py`, `agents/tool_registry.py` (52 tools, one mutating) | Tool results | Role allow-lists + safety guard | Mutating tool needs server confirmation | Bounded tool rounds | Deterministic routing | VERIFIED |
+| 31 | Agent Orchestrator | Shared (bounded LLM) | `agents/orchestrator.py`, `agents/tool_registry.py` (54 tools, one mutating) | Tool results | Role allow-lists + safety guard | Mutating tool needs server confirmation | Bounded tool rounds | Deterministic routing | VERIFIED |
 | 32 | AI Provider Management | Shared (bounded LLM) | `agents/provider_gateway.py`, `agents/ai_provider.py`, `agents/llm_client.py` | — | Header-only keys; daily caps; circuit breaker | — | Gemini primary, OpenAI secondary | Deterministic engine | PARTIAL |
 | 33 | Intent Classification | Shared (bounded LLM) | `agents/intent_router.py`, `agents/intent_proposal.py`, `agents/clinical_intent.py`, `agents/companion_intent.py` | Role schemas | Labels only | — | Bounded label proposal | Rules | VERIFIED · language review |
 | 34 | Emergency Triage | Shared | `agents/emergency_detector.py` | Verified numbers (1990, 1926, 1333) | — | Dialer only after user confirmation | — | n/a | VERIFIED · clinical review |

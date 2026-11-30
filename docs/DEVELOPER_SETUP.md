@@ -21,7 +21,7 @@ For: developers and reviewers setting up MediConnect locally. Updated for v1.0.0
 cd backend
 python -m venv venv
 .\venv\Scripts\pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }   # never overwrites an existing .env
 ```
 
 **`backend/.env`:**
@@ -70,7 +70,7 @@ How the test setup protects you:
 ```powershell
 cd admin-web
 npm ci
-Copy-Item .env.example .env.local   # VITE_API_BASE_URL=http://127.0.0.1:8001/api
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }   # VITE_API_BASE_URL=http://127.0.0.1:8001/api
 npm run dev                         # http://localhost:5173 (Vite moves to 5174 if 5173 is busy)
 ```
 
