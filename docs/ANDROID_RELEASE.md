@@ -69,14 +69,14 @@ flutter test
 To generate a release APK for internal QA or physical device testing:
 
 ```bash
-# Default production build (defaults to https://api.mediconnect.lk in release mode)
+# Release builds need an HTTPS API_BASE_URL. Without one the app shows a message and sends nothing:
 flutter build apk --release
 
 # Explicit production HTTPS API URL via --dart-define
-flutter build apk --release --dart-define=API_BASE_URL=https://api.mediconnect.lk
+flutter build apk --release --dart-define=API_BASE_URL=https://<your-backend-host>
 
 # Staging build with custom backend URL
-flutter build apk --release --dart-define=API_BASE_URL=https://staging-api.mediconnect.lk
+flutter build apk --release --dart-define=API_BASE_URL=https://<staging-backend-host>
 ```
 
 **Artifact Output Location:**
@@ -86,7 +86,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://staging-api.medic
 To generate the optimized AAB bundle for the Google Play Store:
 
 ```bash
-flutter build appbundle --release --dart-define=API_BASE_URL=https://api.mediconnect.lk
+flutter build appbundle --release --dart-define=API_BASE_URL=https://<your-backend-host>
 ```
 
 **Artifact Output Location:**

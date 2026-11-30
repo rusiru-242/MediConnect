@@ -114,7 +114,7 @@ A physical phone cannot reach `127.0.0.1:8001` on your computer. Either option b
 - **USB, recommended:** `adb reverse tcp:8001 tcp:8001`, then build with `--dart-define=API_BASE_URL=http://127.0.0.1:8001`.
 - **Same Wi-Fi:** the backend would have to listen on the LAN address rather than `127.0.0.1`. That exposes it to your network, so only do it on a trusted network with synthetic data. Build with `--dart-define=API_BASE_URL=http://<computer LAN IP>:8001`.
 
-A release build without `API_BASE_URL` points to a production host and is not usable locally. No signing keystore is included (`android/key.properties` is absent), so release builds are unsigned unless you provide your own signing configuration.
+Release and profile builds accept only an HTTPS `API_BASE_URL` with a public host name. Without one, the app shows a message and sends nothing. Saved addresses, auto-detection, Server Settings and HTTP work only in debug builds, so the two options above need a debug build. No signing keystore is included (`android/key.properties` is absent), so release builds are unsigned unless you provide your own signing configuration.
 
 ## 5. Synthetic accounts
 

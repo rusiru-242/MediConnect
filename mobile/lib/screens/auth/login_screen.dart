@@ -180,11 +180,12 @@ class _LoginScreenState extends State<LoginScreen> {
             tooltip: l10n?.language ?? 'Language',
             onPressed: isLoading ? null : () => LanguageSelectorSheet.show(context),
           ),
-          IconButton(
-            icon: const Icon(Icons.dns_rounded),
-            tooltip: 'Server Settings',
-            onPressed: isLoading ? null : _openServerSettings,
-          ),
+          if (!ApiConstants.isServerLocked)
+            IconButton(
+              icon: const Icon(Icons.dns_rounded),
+              tooltip: 'Server Settings',
+              onPressed: isLoading ? null : _openServerSettings,
+            ),
           const SizedBox(width: 8),
         ],
       ),

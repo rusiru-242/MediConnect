@@ -1,3 +1,4 @@
+import '../../core/constants/api_constants.dart';
 import '../../services/fcm_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -328,37 +329,38 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                 Navigator.of(context).pushNamed('/patient/payments');
               },
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blueGrey.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+            if (!ApiConstants.isServerLocked)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.dns_rounded, color: Colors.blueGrey),
                 ),
-                child: const Icon(Icons.dns_rounded, color: Colors.blueGrey),
+                title: Text(
+                  localeProvider?.currentLanguage == AppLanguage.sinhala
+                      ? 'සේවාදායක සැකසීම්'
+                      : (localeProvider?.currentLanguage == AppLanguage.tamil
+                          ? 'சர்வர் அமைப்புகள்'
+                          : 'Server & Connectivity Settings'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  localeProvider?.currentLanguage == AppLanguage.sinhala
+                      ? 'Host URL වෙනස් කිරීම හෝ ADB reverse'
+                      : (localeProvider?.currentLanguage == AppLanguage.tamil
+                          ? 'Host URL மாற்றுதல்'
+                          : 'Change host URL or toggle ADB reverse'),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ServerSettingsSheet.show(context);
+                },
               ),
-              title: Text(
-                localeProvider?.currentLanguage == AppLanguage.sinhala
-                    ? 'සේවාදායක සැකසීම්'
-                    : (localeProvider?.currentLanguage == AppLanguage.tamil
-                        ? 'சர்வர் அமைப்புகள்'
-                        : 'Server & Connectivity Settings'),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(
-                localeProvider?.currentLanguage == AppLanguage.sinhala
-                    ? 'Host URL වෙනස් කිරීම හෝ ADB reverse'
-                    : (localeProvider?.currentLanguage == AppLanguage.tamil
-                        ? 'Host URL மாற்றுதல்'
-                        : 'Change host URL or toggle ADB reverse'),
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                Navigator.pop(ctx);
-                ServerSettingsSheet.show(context);
-              },
-            ),
             const SizedBox(height: 16),
             Center(
               child: Text(

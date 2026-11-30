@@ -62,6 +62,12 @@ import 'utils/assistant_navigation.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Fail closed: without a trusted HTTPS address, start nothing that could send data.
+  if (!ApiConstants.isBackendConfigured) {
+    runApp(const BackendNotConfiguredApp());
+    return;
+  }
+
   // Initialize Stripe SDK on supported native mobile platforms only (Android / iOS).
   // MediConnect currently targets Android for Stripe testing.
   // Native flutter_stripe is skipped cleanly on web to prevent MissingPluginException.
@@ -111,6 +117,35 @@ void main() async {
   }
 
   runApp(const MediConnectApp());
+}
+
+/// Shown instead of the app when a release build has no trusted backend address.
+class BackendNotConfiguredApp extends StatelessWidget {
+  const BackendNotConfiguredApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'MediConnect',
+      theme: AppTheme.lightTheme,
+      home: const Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'This version of MediConnect is not set up correctly, so it cannot connect. '
+                'No information has been sent. Please install a correct version.',
+                key: Key('backend_not_configured'),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Root widget for the MediConnect application.

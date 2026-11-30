@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/api_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
 import '../../l10n/app_localizations.dart';
@@ -135,11 +136,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             tooltip: l10n?.language ?? 'Language',
             onPressed: isLoading ? null : () => LanguageSelectorSheet.show(context),
           ),
-          IconButton(
-            icon: const Icon(Icons.dns_rounded),
-            tooltip: 'Server Settings',
-            onPressed: isLoading ? null : () => ServerSettingsSheet.show(context),
-          ),
+          if (!ApiConstants.isServerLocked)
+            IconButton(
+              icon: const Icon(Icons.dns_rounded),
+              tooltip: 'Server Settings',
+              onPressed: isLoading ? null : () => ServerSettingsSheet.show(context),
+            ),
         ],
       ),
       body: SafeArea(
