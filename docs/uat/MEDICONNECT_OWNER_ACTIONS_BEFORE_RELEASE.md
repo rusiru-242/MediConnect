@@ -6,7 +6,7 @@ For: the project owner. 2026-11-28 (after R03). Consolidates the open owner acti
 
 | # | Action | Why |
 |---|---|---|
-| 1 | **Rotate (or delete) the MongoDB database user** whose connection string is in public Git history (`a41b659`). Review the provider's access logs since then, restrict network access, and put the new URI only in a secret store | P5-C1 / P4-B1: critical. R03 has no evidence of rotation |
+| 1 | **Rotate (or delete) the MongoDB database user** whose connection string is in public Git history (`a41b659`). Review the provider's access logs since then, restrict network access, and put the new URI only in a secret store | P5-C1 / P4-B1: critical. R03 had no evidence of rotation. **Update 2026-11-30:** the owner reports that the password was changed (not independently verified); the log review, the network restriction and action 2 are still open |
 | 2 | Rotate Gemini, OpenAI and Stripe test keys used during development | P4-B2 |
 | 3 | Until 1–2 are done, use MediConnect **only as a local demonstration with synthetic data** | Release restriction |
 

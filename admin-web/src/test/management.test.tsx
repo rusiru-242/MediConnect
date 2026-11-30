@@ -60,7 +60,7 @@ describe('Admin Management Modules (Users, Appointments, Reviews, Content)', () 
         {
           id: 'u_1',
           fullName: 'Kamal Perera',
-          email: 'kamal@gmail.com',
+          email: 'synthetic.user1@example.com',
           role: 'PATIENT',
           accountStatus: 'ACTIVE',
           emailVerified: true,
@@ -86,7 +86,7 @@ describe('Admin Management Modules (Users, Appointments, Reviews, Content)', () 
     await waitFor(() => {
       expect(screen.getByText('Patients & Platform Users')).toBeInTheDocument();
       expect(screen.getByText('Kamal Perera')).toBeInTheDocument();
-      expect(screen.getByText('kamal@gmail.com')).toBeInTheDocument();
+      expect(screen.getByText('synthetic.user1@example.com')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Suspend/i })).toBeInTheDocument();
     });
   });
@@ -98,7 +98,7 @@ describe('Admin Management Modules (Users, Appointments, Reviews, Content)', () 
           id: 'appt_101',
           patientUserId: 'p_1',
           patientName: 'Nimal Bandara',
-          patientEmail: 'nimal@gmail.com',
+          patientEmail: 'synthetic.user2@example.com',
           doctorUserId: 'd_1',
           doctorName: 'Dr. Wickramasinghe',
           doctorSpecialty: 'Cardiology',

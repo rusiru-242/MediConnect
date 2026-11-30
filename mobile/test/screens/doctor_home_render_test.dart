@@ -47,7 +47,7 @@ void main() {
         user: UserModel(
           id: '6b0428944305e8b7a13d76cd',
           fullName: 'Dr. Asinsa',
-          email: 'rusirukarunarathna4@gmail.com',
+          email: 'synthetic.user3@example.com',
           role: 'DOCTOR',
           emailVerified: true,
           accountStatus: 'ACTIVE',
@@ -105,7 +105,7 @@ void main() {
         user: UserModel(
           id: '6b0428944305e8b7a13d76cd',
           fullName: 'Dr. Asinsa',
-          email: 'rusirukarunarathna4@gmail.com',
+          email: 'synthetic.user3@example.com',
           role: 'DOCTOR',
           emailVerified: true,
           accountStatus: 'ACTIVE',

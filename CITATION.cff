@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you refer to this project, please cite it using this information."
+type: software
+title: "MediConnect: Advanced Agentic AI Healthcare Platform"
+abstract: >-
+  An academic full-stack healthcare platform with a Flutter app for patients and doctors, a React admin web app and a
+  FastAPI backend. Its hybrid agentic AI layer has 38 AI-assisted, automation and shared infrastructure components:
+  7 have an optional, bounded LLM path and 31 are deterministic. Clinical and financial actions stay under human
+  control. It is not clinically validated and not production-ready.
+authors:
+  - alias: "rusiru-242"
+repository-code: "https://github.com/rusiru-242/MediConnect"
+url: "https://github.com/rusiru-242/MediConnect"
+keywords:
+  - agentic AI
+  - large language models
+  - multimodal AI
+  - healthcare
+  - human-in-the-loop
+  - Flutter
+  - FastAPI
+  - React
+  - MongoDB
