@@ -12,8 +12,27 @@ MediConnect is an advanced full-stack healthcare management platform that combin
 
 > **Academic demonstration / engineering preview (v1.0.0-academic).** MediConnect is not clinically validated, not a medical device, not approved for real patients and not production-ready. Demonstrations use synthetic data, a local database and Stripe test mode only. See [Known limitations](#known-limitations).
 
+## 📱 Download MediConnect
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1el3E-3mYQdAKaROKIHfXXIQ7TgMgrsPh/view?usp=sharing">
+    <img src="https://img.shields.io/badge/Download-Android%20APK-1565C0?style=for-the-badge&logo=android&logoColor=white" alt="Download the MediConnect Android APK">
+  </a>
+</p>
+
+<div align="center">
+
+| Latest release | Version | Build | Platform |
+|:---:|:---:|:---:|:---:|
+| **v1.0.0** | 1.0.0 | 1 | Android |
+
+</div>
+
+<p align="center"><sub>Hosted on Google Drive. For academic demonstration only: don't enter real patient or payment details.</sub></p>
+
 ## Contents
 
+- [Download MediConnect](#-download-mediconnect)
 - [Overview](#overview)
 - [Key features](#key-features)
 - [Hybrid Agentic AI architecture](#hybrid-agentic-ai-architecture)
